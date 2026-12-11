@@ -619,7 +619,7 @@ class AEMET:
     async def update_radar(self) -> None:
         """Update AEMET OpenData radar."""
         if not self.update_feature(UpdateFeature.RADAR):
-            return None
+            return
 
         try:
             radar_map = await self.get_radar_map()
@@ -640,7 +640,7 @@ class AEMET:
             # radar entity until it is reloaded. That is deliberate: an empty
             # Radar would produce a broken entity instead of no entity.
             _LOGGER.warning("Radar update failed: %s", err)
-            return None
+            return
 
         if self.radar is None:
             self.radar = Radar("national", radar_map)
@@ -650,7 +650,7 @@ class AEMET:
     async def update_station(self) -> None:
         """Update AEMET OpenData station."""
         if not self.update_feature(UpdateFeature.STATION):
-            return None
+            return
 
         if self.station is not None:
             station_id = self.station.get_id()
@@ -671,7 +671,7 @@ class AEMET:
                 # true, though note data() still exports the stale sample with
                 # only the advisory AOD_OUTDATED flag.
                 _LOGGER.warning("Station update failed: %s", err)
-                return None
+                return
             self.station.update_samples(station)
 
     def update_feature(self, feature: int) -> bool:
