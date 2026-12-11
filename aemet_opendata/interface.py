@@ -51,6 +51,7 @@ from .const import (
     API_CALL_FILE_EXTENSION,
     API_MIN_STATION_DISTANCE_KM,
     API_MIN_TOWN_DISTANCE_KM,
+    API_RADAR_REGIONS,
     API_URL,
     ATTR_BYTES,
     ATTR_DATA,
@@ -99,6 +100,7 @@ API_CALL_DATA_TIMEOUT: Final[dict[str, timedelta]] = {
     "observacion/convencional/datos/estacion": timedelta(hours=2),
     "observacion/convencional/todas": timedelta(days=15),
     "red/radar/nacional": timedelta(hours=6),
+    "red/radar/regional": timedelta(hours=6),
     "red/rayos/mapa": timedelta(hours=6),
 }
 
@@ -133,6 +135,7 @@ class AEMET:
     headers: dict[str, Any]
     options: ConnectionOptions
     radar: Radar | None
+    radar_region: str | None
     station: Station | None
     town: Town | None
 
@@ -163,6 +166,7 @@ class AEMET:
         self.loop = asyncio.get_running_loop()
         self.options = options
         self.radar = None
+        self.radar_region = None
         self.station = None
         self.town = None
 
@@ -522,6 +526,18 @@ class AEMET:
             api_cmd = "red/radar/nacional"
         return await self.api_call(api_cmd, fetch_data)
 
+    def get_radar_region_by_coordinates(self, latitude: float, longitude: float) -> str:
+        """Get closest regional radar to coordinates."""
+        search_coords = (latitude, longitude)
+        region = min(
+            API_RADAR_REGIONS,
+            key=lambda cur: self.calc_distance(
+                search_coords, API_RADAR_REGIONS[cur]
+            ).km,
+        )
+        _LOGGER.debug("radar region: %s", region)
+        return region
+
     async def get_specific_forecast_town_daily(
         self, town: str, fetch_data: bool = True
     ) -> dict[str, Any]:
@@ -598,6 +614,7 @@ class AEMET:
         town_data = await self.get_town_by_coordinates(latitude, longitude)
 
         self.coords = coords
+        self.radar_region = self.get_radar_region_by_coordinates(latitude, longitude)
         if station_data is not None:
             self.station = Station(station_data)
         self.town = Town(town_data)
@@ -622,7 +639,7 @@ class AEMET:
             return
 
         try:
-            radar_map = await self.get_radar_map()
+            radar_map = await self.get_radar_map(self.radar_region)
         except AuthError, TooManyRequests:
             # Not radar-specific: these affect every dataset, so the whole
             # update must still fail rather than report success with data
@@ -643,7 +660,7 @@ class AEMET:
             return
 
         if self.radar is None:
-            self.radar = Radar("national", radar_map)
+            self.radar = Radar(self.radar_region or "national", radar_map)
         else:
             self.radar.update(radar_map)
 
