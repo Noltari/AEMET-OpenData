@@ -134,6 +134,23 @@ API_PERIOD_QUARTER_2_DAY: Final[str] = "06-12"
 API_PERIOD_QUARTER_3_DAY: Final[str] = "12-18"
 API_PERIOD_QUARTER_4_DAY: Final[str] = "18-24"
 API_PERIOD_SPLIT: Final[int] = 2
+API_RADAR_REGIONS: Final[dict[str, tuple[float, float]]] = {
+    "am": (36.8324, -2.0821),  # Almería (Níjar)
+    "ba": (41.4082, 1.8849),  # Barcelona (Gelida)
+    "ca": (28.0189, -15.6145),  # Las Palmas (Artenara)
+    "cc": (39.4288, -6.2853),  # Cáceres (Sierra de Fuentes)
+    "co": (43.1690, -8.5269),  # A Coruña (Cerceda)
+    "ma": (40.1759, -3.7136),  # Madrid (Torrejón de Velasco)
+    "ml": (36.6134, -4.6593),  # Málaga (Alhaurín el Grande)
+    "mu": (38.2644, -1.1897),  # Murcia (Fortuna)
+    "pm": (39.3798, 2.7851),  # Illes Balears (Llucmajor)
+    "sa": (43.4625, -6.3019),  # Asturias (Aguión)
+    "se": (37.6887, -6.3331),  # Sevilla (Castillo de las Guardas)
+    "ss": (43.4033, -2.8419),  # Vizcaya (Baquio)
+    "va": (39.1763, -0.2510),  # Valencia (Cullera)
+    "vd": (41.9959, -4.6021),  # Palencia (Autilla del Pino)
+    "za": (41.7339, -0.5459),  # Zaragoza (Perdiguera)
+}
 API_URL: Final[str] = "https://opendata.aemet.es/opendata/api"
 
 ATTR_BYTES: Final[str] = "bytes"
