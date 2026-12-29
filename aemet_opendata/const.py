@@ -172,3 +172,6 @@ RAW_STATIONS: Final[str] = "stations"
 RAW_TOWNS: Final[str] = "towns"
 
 STATION_MAX_DELTA: Final[timedelta] = timedelta(hours=2)
+
+# Stations report wind speeds in m/s, forecasts in km/h.
+MS_TO_KMH: Final[float] = 3.6

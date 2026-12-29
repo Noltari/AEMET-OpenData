@@ -43,6 +43,7 @@ from .const import (
     AOD_WIND_SPEED_MAX,
     ATTR_DATA,
     ATTR_DISTANCE,
+    MS_TO_KMH,
     STATION_MAX_DELTA,
 )
 from .helpers import get_current_datetime, parse_api_timestamp, timezone_from_coords
@@ -194,10 +195,14 @@ class Station:
             self.wind_direction = float(data[AEMET_ATTR_STATION_WIND_DIRECTION])
 
         if AEMET_ATTR_STATION_WIND_SPEED in data:
-            self.wind_speed = float(data[AEMET_ATTR_STATION_WIND_SPEED])
+            self.wind_speed = round(
+                float(data[AEMET_ATTR_STATION_WIND_SPEED]) * MS_TO_KMH, 1
+            )
 
         if AEMET_ATTR_STATION_WIND_SPEED_MAX in data:
-            self.wind_speed_max = float(data[AEMET_ATTR_STATION_WIND_SPEED_MAX])
+            self.wind_speed_max = round(
+                float(data[AEMET_ATTR_STATION_WIND_SPEED_MAX]) * MS_TO_KMH, 1
+            )
 
     def update_samples(self, samples: dict[str, Any]) -> None:
         """Update Station data from samples."""
