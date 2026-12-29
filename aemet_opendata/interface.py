@@ -747,19 +747,19 @@ class AEMET:
         if temp is None:
             temp = hourly.get(AOD_TEMP)
         uv_index = daily.get(AOD_UV_INDEX)
-        wind_direction = (
-            station.get(AOD_WIND_DIRECTION)
-            or hourly.get(AOD_WIND_DIRECTION)
-            or daily.get(AOD_WIND_DIRECTION)
-        )
-        wind_speed = (
-            station.get(AOD_WIND_SPEED)
-            or hourly.get(AOD_WIND_SPEED)
-            or daily.get(AOD_WIND_SPEED)
-        )
-        wind_speed_max = station.get(AOD_WIND_SPEED_MAX) or hourly.get(
-            AOD_WIND_SPEED_MAX
-        )
+        wind_direction = station.get(AOD_WIND_DIRECTION)
+        if wind_direction is None:
+            wind_direction = hourly.get(AOD_WIND_DIRECTION)
+        if wind_direction is None:
+            wind_direction = daily.get(AOD_WIND_DIRECTION)
+        wind_speed = station.get(AOD_WIND_SPEED)
+        if wind_speed is None:
+            wind_speed = hourly.get(AOD_WIND_SPEED)
+        if wind_speed is None:
+            wind_speed = daily.get(AOD_WIND_SPEED)
+        wind_speed_max = station.get(AOD_WIND_SPEED_MAX)
+        if wind_speed_max is None:
+            wind_speed_max = hourly.get(AOD_WIND_SPEED_MAX)
 
         weather: dict[str, Any] = {
             AOD_CONDITION: condition,
